@@ -15,6 +15,7 @@ func create(args []string) {
 
     repo    := fs.StringP("image",      "i", "",    "Devcontainer image to use.")
     version := fs.StringP("version",    "v", "",    "Devcontainer version to use.")
+    latest  :=   fs.BoolP("latest",     "l", false, "Use latest version.")
     docker  :=   fs.BoolP("dockerfile", "d", false, "Create Dockerfile for devcontainer.")
     compose :=   fs.BoolP("compose",    "c", false, "Create Docker Compose YAML for devcontainer.")
 
@@ -43,22 +44,23 @@ func create(args []string) {
 
     if *version == "" {
         repo_name := strings.TrimPrefix(*repo, def_repo)
-        def_tag, tag_opts := get_container_tags(repo_name, "https://mcr.microsoft.com/v2/devcontainers/")
-        if def_tag == "" { log.Fatalf("No versions found for %s.", repo_name) }
+        tag_opts := get_container_tags(repo_name, "https://mcr.microsoft.com/v2/devcontainers/")
+        if tag_opts == nil { log.Fatalf("No versions found for %s.", repo_name) }
 
-        var use_def bool
-        form = huh.NewForm(
-            huh.NewGroup(
-                huh.NewConfirm().
-                Title("Use the default version? (" + def_tag + ")").
-                Affirmative("Yes").
-                Negative("No").
-                Value(&use_def),
-            ),
-        )
-        if err := (*form).Run(); err != nil { log.Fatalf("%#v", err) }
+        if !*latest {
+            form = huh.NewForm(
+                huh.NewGroup(
+                    huh.NewConfirm().
+                    Title("Use the latest version?").
+                    Affirmative("Yes").
+                    Negative("No").
+                    Value(latest),
+                ),
+            )
+            if err := (*form).Run(); err != nil { log.Fatalf("%#v", err) }
+        }
 
-        if use_def { *version = def_tag } else {
+        if *latest { *version = "latest" } else {
             form = huh.NewForm(
                 huh.NewGroup(
                     huh.NewSelect[string]().
@@ -131,7 +133,7 @@ func get_container_urls(repo string, image_repo string) []huh.Option[string] {
     return urls
 }
 
-func get_container_tags(image string, repo string) (string, []huh.Option[string]) {
+func get_container_tags(image string, repo string) []huh.Option[string] {
     request, err := http.NewRequest("GET", repo + image + "/tags/list", nil)
     if err != nil { log.Fatalf("%#v", err) }
     client := &http.Client{}
@@ -144,10 +146,9 @@ func get_container_tags(image string, repo string) (string, []huh.Option[string]
     }
     if err = json.NewDecoder(response.Body).Decode(&tag_dict); err != nil { log.Fatalf("%#v", err) }
     if len(tag_dict.Tags) == 0 { log.Fatalf("No versions found for %s.", image) }
-    def_tag := tag_dict.Tags[0]
     tag_opts := make([]huh.Option[string], 0)
     for _, tag := range tag_dict.Tags {
         tag_opts = append(tag_opts, huh.NewOption(tag, tag))
     }
-    return def_tag, tag_opts
+    return tag_opts
 }
