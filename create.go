@@ -6,18 +6,16 @@ import (
     "net/http"
     "os"
     "strings"
-    "flag"
+    flag "github.com/spf13/pflag"
 
     huh "charm.land/huh/v2"
 )
 
 func create(args []string) {
     fs := flag.NewFlagSet("create", flag.ExitOnError)
-    docker := fs.Bool("d", false, "Create Dockerfile for devcontainer.")
-    compose := fs.Bool("c", false, "Create Docker Compose YAML for devcontainer.")
-    if err := fs.Parse(args); err != nil {
-        log.Fatal("Could not parse flags.")
-    }
+    docker := fs.BoolP("dockerfile", "d", false, "Create Dockerfile for devcontainer.")
+    compose := fs.BoolP("compose", "c", false, "Create Docker Compose YAML for devcontainer.")
+    if err := fs.Parse(args); err != nil { log.Fatal("Could not parse flags.") }
 
     args = fs.Args()
     if len(args) < 1 {
@@ -81,15 +79,15 @@ func create(args []string) {
     image := repo + ":" + version
     if *compose {
         if *docker {
-            os.WriteFile(pwd + "/compose.yml", []byte("services:\n\tmain:\n\t\tbuild:\n\t\t\tcontext: ..\n\t\t\tdockerfile: ./Dockerfile"), 0666)
-            os.WriteFile(pwd + "/Dockerfile", []byte("FROM " + image), 0666)
+            os.WriteFile(pwd + "/compose.yml", []byte("services:\n  main:\n    build:\n      context: ..\n      dockerfile: .devcontainer/Dockerfile\n    command: sleep infinity\n"), 0666)
+            os.WriteFile(pwd + "/Dockerfile", []byte("FROM " + image + "\n"), 0666)
         } else {
-            os.WriteFile(pwd + "/compose.yml", []byte("services:\n    main:\n        image: " + image), 0666)
+            os.WriteFile(pwd + "/compose.yml", []byte("services:\n  main:\n    image: " + image + "\n    command: sleep infinity\n"), 0666)
         }
         dc_json["dockerComposeFile"] = "compose.yml"
         dc_json["service"] = "main"
     } else if !*compose && *docker {
-        os.WriteFile(pwd + "/Dockerfile", []byte("FROM " + image), 0666)
+        os.WriteFile(pwd + "/Dockerfile", []byte("FROM " + image + "\n"), 0666)
         dc_json["build"] = map[string]any{ "dockerfile": "Dockerfile", "context": ".." }
     } else {
         dc_json["image"] = image
