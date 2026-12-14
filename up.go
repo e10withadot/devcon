@@ -1,8 +1,8 @@
 package main
 
 import (
-    "fmt"
     "log"
+    "os"
     "os/exec"
 )
 
@@ -11,10 +11,9 @@ func up(args []string) {
         log.Fatal("Path required.")
     }
     cmd := exec.Command("devcontainer", "up", "--workspaceFolder", args[0])
-    var err error; var stdout []byte
-    if stdout, err = cmd.Output(); err != nil {
+    cmd.Stdout = os.Stdout
+    cmd.Stderr = os.Stderr
+    if err := cmd.Run(); err != nil {
         log.Fatal(err)
-    } else {
-        fmt.Println(string(stdout))
     }
 }
