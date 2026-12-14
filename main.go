@@ -1,7 +1,6 @@
 package main
 
 import (
-    "fmt"
     "log"
     "os"
 )
@@ -19,6 +18,6 @@ func main() {
     case "feature":
         feature(cargs)
     default:
-        fmt.Println("Invalid command:", cmd)
+        log.Fatal("Invalid command:", cmd)
     }
 }
