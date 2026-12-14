@@ -5,6 +5,7 @@ import (
     "log"
     "net/http"
     "os"
+    "fmt"
     "strings"
     flag "github.com/spf13/pflag"
     huh "charm.land/huh/v2"
@@ -13,16 +14,25 @@ import (
 func create(args []string) {
     fs := flag.NewFlagSet("create", flag.ExitOnError)
 
+    fs.Usage = func() {
+        fmt.Printf("Usage: %s create [flags] <path>\n\n", os.Args[0])
+        fmt.Println("Arguments:\n  path   Path for the .devcontainer/ directory (required).")
+        fmt.Println("\nFlags:")
+        fs.PrintDefaults()
+    }
+
     repo    := fs.StringP("image",      "i", "",    "Devcontainer image to use.")
-    version := fs.StringP("version",    "v", "",    "Devcontainer version to use.")
+    version := fs.StringP("version",    "v", "",    "Devcontainer version to use. Overrides latest flag.")
+    help    :=   fs.BoolP("help",       "h", false, "Show this help message.")
     latest  :=   fs.BoolP("latest",     "l", false, "Use latest version.")
     docker  :=   fs.BoolP("dockerfile", "d", false, "Create Dockerfile for devcontainer.")
     compose :=   fs.BoolP("compose",    "c", false, "Create Docker Compose YAML for devcontainer.")
 
     if err := fs.Parse(args); err != nil { log.Fatal("Could not parse flags.") }
+    if *help { fs.Usage(); os.Exit(0) }
 
     args = fs.Args()
-    if len(args) < 1 { log.Fatal("Path required.") }
+    if len(args) < 1 { fs.Usage(); os.Exit(1) }
     pwd := args[0] + "/.devcontainer"
 
     def_repo := "mcr.microsoft.com/devcontainers/"
