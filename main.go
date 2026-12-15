@@ -18,9 +18,9 @@ func main() {
         fs.PrintDefaults()
     }
     help := fs.BoolP("help", "h", false, "Show this help message.")
-
     if len(os.Args) < 2 { fs.Usage(); os.Exit(1) }
     if *help { fs.Usage(); os.Exit(0) }
+
     cargs := os.Args[2:]
     switch cmd := os.Args[1]; cmd {
     case "create":
