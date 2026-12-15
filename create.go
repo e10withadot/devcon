@@ -15,8 +15,9 @@ func create(args []string) {
     fs := flag.NewFlagSet("create", flag.ExitOnError)
 
     fs.Usage = func() {
-        fmt.Printf("Usage: %s create [flags] <path>\n\n", os.Args[0])
-        fmt.Println("Arguments:\n  path   Path for the .devcontainer/ directory (required).")
+        fmt.Printf("Usage: %s create [flags] <path>\n", os.Args[0])
+        fmt.Println("\nArguments:")
+        fmt.Println("  path   Path for the .devcontainer/ directory (required).")
         fmt.Println("\nFlags:")
         fs.PrintDefaults()
     }

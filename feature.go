@@ -3,24 +3,25 @@ package main
 import (
     "encoding/json"
     "log"
+    "fmt"
     "os"
+    flag "github.com/spf13/pflag"
 )
 
 
 func feature(args []string) {
     fs := flag.NewFlagSet("feature", flag.ExitOnError)
     fs.Usage = func() {
-        fmt.Printf("Usage: %s feature [flags] <command> [<args>]\n\n", os.Args[0])
-        fmt.Println("Subcommands:")
+        fmt.Printf("Usage: %s feature [flags] <command> [<args>]\n", os.Args[0])
+        fmt.Println("\nSubcommands:")
         fmt.Println("  add   Add a feature to the devcontainer.")
         fmt.Println("  rm    Remove a feature from the devcontainer.")
         fmt.Println("\nFlags:")
         fs.PrintDefaults()
     }
-    help := fs.BoolP("help", "h", false, "Show this help message.")
-    if len(os.Args) < 1 { fs.Usage(); os.Exit(1) }
-    if *help { fs.Usage(); os.Exit(0) }
+    fs.BoolP("help", "h", false, "Show this help message.")
 
+    if len(os.Args) < 1 { fs.Usage(); os.Exit(1) }
     cargs := args[1:]
     switch cmd := args[0]; cmd {
     case "add":
@@ -35,16 +36,15 @@ func feature(args []string) {
 func add(args []string) {
     fs := flag.NewFlagSet("feature_add", flag.ExitOnError)
     fs.Usage = func() {
-        fmt.Printf("Usage: %s feature add [flags] <feature> <path>\n\n", os.Args[0])
-        fmt.Println("Arguments:")
+        fmt.Printf("Usage: %s feature add [flags] <feature> <path>\n", os.Args[0])
+        fmt.Println("\nArguments:")
         fmt.Println("  feature   Feature link or shorthand (required).")
         fmt.Println("  path      Path of the .devcontainer/ directory (required).")
         fmt.Println("\nFlags:")
         fs.PrintDefaults()
     }
-    help := fs.BoolP("help", "h", false, "Show this help message.")
-    if len(args) < 2 {{ fs.Usage(); os.Exit(1) }}
-    if *help { fs.Usage(); os.Exit(0) }
+    fs.BoolP("help", "h", false, "Show this help message.")
+    if len(args) < 2 { fs.Usage(); os.Exit(1) }
 
     var feature string = args[0]
     var dc_path string = args[1]
@@ -71,18 +71,17 @@ func add(args []string) {
 func rm(args []string) {
     fs := flag.NewFlagSet("feature_rm", flag.ExitOnError)
     fs.Usage = func() {
-        fmt.Printf("Usage: %s feature rm [flags] <feature> <path>\n\n", os.Args[0])
-        fmt.Println("Aliases:")
+        fmt.Printf("Usage: %s feature rm [flags] <feature> <path>\n", os.Args[0])
+        fmt.Println("\nAliases:")
         fmt.Println("  remove")
-        fmt.Println("Arguments:")
+        fmt.Println("\nArguments:")
         fmt.Println("  feature   Feature link or shorthand (required).")
         fmt.Println("  path      Path of the .devcontainer/ directory (required).")
         fmt.Println("\nFlags:")
         fs.PrintDefaults()
     }
-    help := fs.BoolP("help", "h", false, "Show this help message.")
+    fs.BoolP("help", "h", false, "Show this help message.")
     if len(args) < 2 {{ fs.Usage(); os.Exit(1) }}
-    if *help { fs.Usage(); os.Exit(0) }
 
     var feature string = args[0]
     var dc_path string = args[1]
